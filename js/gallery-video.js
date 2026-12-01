@@ -23,3 +23,26 @@ button.addEventListener("click",async()=>{
 });
 update();
 })();
+(()=>{"use strict";
+const video=document.getElementById("christmas-nail-art-video"),button=document.getElementById("christmas-nail-art-play");
+if(!video||!button)return;
+const labels={pl:["Obejrzyj film","Wczytywanie filmu","Spróbuj ponownie"],fr:["Voir la vidéo","Chargement de la vidéo","Réessayer"],en:["Watch video","Loading video","Try again"],nl:["Video bekijken","Video laden","Opnieuw proberen"]};
+let loading=false,failed=false;
+function update(){const l=labels[document.documentElement.lang.slice(0,2)]||labels.pl;button.textContent=loading?l[1]+"…":failed?l[2]:l[0];}
+new MutationObserver(update).observe(document.documentElement,{attributes:true,attributeFilter:["lang"]});
+video.addEventListener("contextmenu",e=>e.preventDefault());
+video.addEventListener("error",()=>{loading=false;failed=true;button.disabled=false;button.hidden=false;update();});
+button.addEventListener("click",async()=>{
+ if(loading)return;
+ loading=true;failed=false;button.disabled=true;update();
+ if(!video.getAttribute("src"))video.src=video.dataset.videoSrc;
+ else if(video.error)video.load();
+ video.controls=true;
+ try{await video.play();button.hidden=true;}catch{failed=true;button.hidden=false;}
+ finally{loading=false;button.disabled=false;update();}
+});
+video.addEventListener("play",()=>{document.querySelectorAll(".gallery-video video").forEach(other=>{if(other!==video)other.pause();});});
+const earlier=document.getElementById("nail-art-video");
+if(earlier)earlier.addEventListener("play",()=>video.pause());
+update();
+})();
